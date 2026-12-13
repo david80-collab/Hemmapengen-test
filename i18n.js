@@ -1,4 +1,126 @@
 const hpWords={
+  "Begär utbetalning": {
+    "sv": "Begär utbetalning",
+    "en": "Request payout",
+    "no": "Be om utbetaling",
+    "da": "Anmod om udbetaling",
+    "fi": "Pyydä maksua",
+    "de": "Auszahlung anfordern",
+    "es": "Solicitar pago",
+    "ar": "طلب صرف",
+    "th": "ขอรับเงิน"
+  },
+  "Utbetalning": {
+    "sv": "Utbetalning",
+    "en": "Payout",
+    "no": "Utbetaling",
+    "da": "Udbetaling",
+    "fi": "Maksu",
+    "de": "Auszahlung",
+    "es": "Pago",
+    "ar": "صرف",
+    "th": "การจ่ายเงิน"
+  },
+  "Väntande utbetalningar": {
+    "sv": "Väntande utbetalningar",
+    "en": "Pending payouts",
+    "no": "Ventende utbetalinger",
+    "da": "Afventende udbetalinger",
+    "fi": "Odottavat maksut",
+    "de": "Offene Auszahlungen",
+    "es": "Pagos pendientes",
+    "ar": "دفعات معلقة",
+    "th": "รายการรอจ่าย"
+  },
+  "Reservera för utbetalning": {
+    "sv": "Reservera för utbetalning",
+    "en": "Reserve payout",
+    "no": "Reserver utbetaling",
+    "da": "Reservér udbetaling",
+    "fi": "Varaa maksu",
+    "de": "Auszahlung reservieren",
+    "es": "Reservar pago",
+    "ar": "حجز الدفعة",
+    "th": "จองรายการจ่ายเงิน"
+  },
+  "Betala kontant eller via valfri betaltjänst. Markera sedan som betald. Appen skickar inga pengar.": {
+    "sv": "Betala kontant eller via valfri betaltjänst. Markera sedan som betald. Appen skickar inga pengar.",
+    "en": "Pay in cash or via a payment service, then mark as paid. The app does not send money.",
+    "no": "Betal kontant eller via en betalingstjeneste og merk som betalt. Appen sender ikke penger.",
+    "da": "Betal kontant eller via en betalingstjeneste og markér som betalt. Appen sender ikke penge.",
+    "fi": "Maksa käteisellä tai maksupalvelulla ja merkitse maksetuksi. Sovellus ei siirrä rahaa.",
+    "de": "Bar oder per Zahlungsdienst zahlen, dann als bezahlt markieren. Die App überweist kein Geld.",
+    "es": "Paga en efectivo o por un servicio de pago y marca como pagado. La aplicación no envía dinero.",
+    "ar": "ادفع نقداً أو عبر خدمة دفع ثم حدّد أنها مدفوعة. التطبيق لا يرسل المال.",
+    "th": "จ่ายเงินสดหรือผ่านบริการชำระเงินแล้วทำเครื่องหมายว่าจ่ายแล้ว แอปไม่โอนเงิน"
+  },
+  "Har du redan betalat barnet?": {
+    "sv": "Har du redan betalat barnet?",
+    "en": "Have you already paid the child?",
+    "no": "Har du allerede betalt barnet?",
+    "da": "Har du allerede betalt barnet?",
+    "fi": "Oletko jo maksanut lapselle?",
+    "de": "Hast du das Kind bereits bezahlt?",
+    "es": "¿Ya has pagado al menor?",
+    "ar": "هل دفعت للطفل بالفعل؟",
+    "th": "จ่ายเงินให้เด็กแล้วใช่ไหม"
+  },
+  "Släpp endast om ingen betalning gjorts eller pågår. Fortsätta?": {
+    "sv": "Släpp endast om ingen betalning gjorts eller pågår. Fortsätta?",
+    "en": "Release only if no payment was made or is in progress. Continue?",
+    "no": "Frigi bare hvis ingen betaling er gjort eller pågår. Fortsette?",
+    "da": "Frigiv kun hvis ingen betaling er sket eller i gang. Fortsæt?",
+    "fi": "Vapauta vain jos maksua ei ole tehty eikä se ole kesken. Jatketaanko?",
+    "de": "Nur freigeben, wenn keine Zahlung erfolgt ist oder läuft. Weiter?",
+    "es": "Solo si no se ha pagado ni hay pagos en curso. ¿Continuar?",
+    "ar": "ألغِ الحجز فقط إذا لم يتم الدفع ولا توجد دفعة جارية. متابعة؟",
+    "th": "ยกเลิกเฉพาะเมื่อยังไม่ได้จ่ายและไม่มีการจ่ายอยู่ ดำเนินการต่อไหม"
+  },
+  "Återför endast om beloppet inte betalats ut eller har återbetalats. Fortsätta?": {
+    "sv": "Återför endast om beloppet inte betalats ut eller har återbetalats. Fortsätta?",
+    "en": "Reverse only if unpaid or refunded. Continue?",
+    "no": "Angre bare hvis ubetalt eller refundert. Fortsette?",
+    "da": "Fortryd kun hvis ubetalt eller refunderet. Fortsæt?",
+    "fi": "Peru vain maksamaton tai palautettu maksu. Jatketaanko?",
+    "de": "Nur unbezahlte oder erstattete Zahlung stornieren. Weiter?",
+    "es": "Solo si no se pagó o se reembolsó. ¿Continuar?",
+    "ar": "تراجع فقط إن لم يتم الدفع أو تم رد المبلغ. متابعة؟",
+    "th": "ย้อนรายการเฉพาะเมื่อยังไม่ได้จ่ายหรือคืนเงินแล้ว ดำเนินการต่อไหม"
+  },
+  "Villkor för utbetalning": {
+    "sv": "Villkor för utbetalning",
+    "en": "Payout conditions",
+    "no": "Vilkår for utbetaling",
+    "da": "Vilkår for udbetaling",
+    "fi": "Maksuehdot",
+    "de": "Auszahlungsbedingungen",
+    "es": "Condiciones de pago",
+    "ar": "شروط الصرف",
+    "th": "เงื่อนไขการจ่ายเงิน"
+  },
+  "Hantera väntande utbetalningar först.": {
+    "sv": "Hantera väntande utbetalningar först.",
+    "en": "Resolve pending payouts first.",
+    "no": "Fullfør ventende utbetalinger først.",
+    "da": "Afslut først ventende udbetalinger.",
+    "fi": "Käsittele ensin odottavat maksut.",
+    "de": "Zuerst offene Auszahlungen bearbeiten.",
+    "es": "Resuelve primero los pagos pendientes.",
+    "ar": "عالج الدفعات المعلقة أولاً.",
+    "th": "จัดการรายการรอจ่ายก่อน"
+  },
+  "Föräldern betalar utanför appen. Beloppet reserveras när du skickar begäran.": {
+    "sv": "Föräldern betalar utanför appen. Beloppet reserveras när du skickar begäran.",
+    "en": "Your parent pays outside the app. The amount is reserved when you submit.",
+    "no": "Forelderen betaler utenfor appen. Beløpet reserveres når du sender forespørselen.",
+    "da": "Forælderen betaler uden for appen. Beløbet reserveres ved anmodning.",
+    "fi": "Vanhempi maksaa sovelluksen ulkopuolella. Summa varataan pyynnön yhteydessä.",
+    "de": "Dein Elternteil zahlt außerhalb der App. Der Betrag wird bei der Anfrage reserviert.",
+    "es": "Tu familiar paga fuera de la aplicación. El importe se reserva al enviar la solicitud.",
+    "ar": "يدفع ولي الأمر خارج التطبيق. يُحجز المبلغ عند إرسال الطلب.",
+    "th": "ผู้ปกครองจ่ายเงินนอกแอป ยอดเงินจะถูกกันไว้เมื่อส่งคำขอ"
+  }
+,
  "Hem": {
   "sv": "Hem",
   "en": "Home",
@@ -2519,7 +2641,7 @@ function currencyPicker(panel,me){
     editing=false;
     if(desired===old)return;
     if(data.entries.some(e=>e.kind==='swish'&&e.status==='pending')){
-      msg.textContent=tr('Hantera väntande Swish-utbetalningar först.');
+      msg.textContent=tr('Hantera väntande utbetalningar först.');
       return;
     }
     if(!confirm(old+' → '+desired+'\n100 '+units[old]+' → 100 '+units[desired]+'\n'+tr('Alla belopp i hushållet, även historiken, får ny valuta utan omräkning. Swish fungerar bara med SEK. Fortsätta?')))return;
@@ -2545,6 +2667,6 @@ function entryTitle(e){
     const task=data.entries.find(x=>x.child===e.child && ['task','basic'].includes(x.kind) && e.label?.endsWith(' · '+x.label));
     return tr('Korrigeringar')+(task?' · '+task.label:'');
   }
-  if(e.kind==='swish')return 'Swish';
+  if(e.kind==='swish')return e.hp7_manual_currency?tr('Utbetalning'):'Swish';
   return e.label;
 }

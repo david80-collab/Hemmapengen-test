@@ -97,7 +97,7 @@ async function refresh(force = false) {
       resetView();
       throw Error('Logga in igen.');
     }
-    const ready = me.adult || currency!=='SEK' ? false : check(await db.rpc('swish_ready', { u: me.id }));
+    const ready = me.adult ? false : check(await db.rpc('swish_ready', { u: me.id }));
     if (recovering || switching || uid !== user) return;
     const latestAccount = check(await db.rpc('hp_account'));
     if(uid!==user||switching||recovering)return;
@@ -278,7 +278,7 @@ function draw(){
   draw()},p===page?'active':'');
 const history=()=>{
   let s=section(tr('Historik'));
-  let f=select(s,tr('Visa'),[['',tr('Alla händelser')],['task',tr('Sysslor')],['basic',tr('Grundsysslor')],['swish','Swish'],['bonus',tr('Bonus')],['deduction',tr('Avdrag')],['correction',tr('Korrigeringar')]],filter);
+  let f=select(s,tr('Visa'),[['',tr('Alla händelser')],['task',tr('Sysslor')],['basic',tr('Grundsysslor')],['swish',tr('Utbetalning')],['bonus',tr('Bonus')],['deduction',tr('Avdrag')],['correction',tr('Korrigeringar')]],filter);
     f.onchange=()=>{filter=f.value;
   draw()};
   for(let e of entries.filter(e=>!filter||e.kind===filter)){
@@ -289,8 +289,8 @@ const history=()=>{
     if(e.review_note)el('small',e.review_note,p);
     if(e.reversed_at)el('small',tr('Återförd')+ ' '+localTime(e.reversed_at),p);
     el('small',localTime(e.created_at),p);
-    if(me.adult&&['task','basic','bonus','swish'].includes(e.kind)&&e.status!=='pending'&&!e.reversed_at&&!e.cancelled_at&&!(e.kind==='swish'&&(!sek()||e.status==='rejected')))btn(p,tr('Ångra beslut'),async()=>{
-if(confirm(e.kind==='swish'?tr('Återför endast om Swish inte skickats eller har återbetalats. Fortsätta?'):tr('Ångra beslutet och korrigera saldot?')))await rpc('hp4_undo',{eid:e.id})},'secondary')}};
+    if(me.adult&&['task','basic','bonus','swish'].includes(e.kind)&&e.status!=='pending'&&!e.reversed_at&&!e.cancelled_at&&!(e.kind==='swish'&&(e.status==='rejected')))btn(p,tr('Ångra beslut'),async()=>{
+if(confirm(e.kind==='swish'?e.hp7_manual_currency?tr('Återför endast om beloppet inte betalats ut eller har återbetalats. Fortsätta?'):tr('Återför endast om Swish inte skickats eller har återbetalats. Fortsätta?'):tr('Ångra beslutet och korrigera saldot?')))await rpc('hp4_undo',{eid:e.id})},'secondary')}};
 const displayNote=s=>systemNote(s);
 const disp=(id,p=root)=>{
  let r=rules.find(x=>x.child===id),s=section(tr('Missade dagar och dispenser'),p);
@@ -343,7 +343,28 @@ const chores = basic => {
     }
   }
 };
-const swish=()=>{if(!sek())return;let s=section(tr('Begär Swish'));if(!ready){el('p',tr('🔒 Grundsysslorna måste godkännas först.'),s);return}let a=field(s,tr('Belopp')+ ' ('+unit()+')','number');btn(s,tr('Begär Swish'),()=>{let n=num(a);if(n>balance(me.id))throw Error('Beloppet överstiger ditt saldo.');return rpc('withdraw',{a:n})})};
+const payout=()=>{
+  const currency=data.currency, manual=currency!=='SEK';
+  const title=tr(manual?'Begär utbetalning':'Begär Swish');
+  const panel=section(title);
+  if(manual){
+    const waiting=pending.find(e=>e.child===me.id&&e.kind==='swish');
+    if(waiting){
+      el('p',tr('Väntar')+' · '+money(Math.abs(waiting.amount)),panel);
+      return;
+    }
+    el('small',tr('Föräldern betalar utanför appen. Beloppet reserveras när du skickar begäran.'),panel);
+  }
+  if(!ready){el('p',tr('🔒 Grundsysslorna måste godkännas först.'),panel);return}
+  const amount=field(panel,tr('Belopp')+' ('+unit()+')','number');
+  btn(panel,title,async()=>{
+    const a=num(amount);
+    if(a>balance(me.id))throw Error('Beloppet överstiger ditt saldo.');
+    if(!manual)return rpc('withdraw',{a});
+    if(!confirm(title+' · '+money(a)+'?'))return;
+    await rpc('hp7_request_payout',{a,expected:currency});
+  });
+};
   if(page==='Hem'){el('h1',tr('Hej')+' '+me.name+'! 👋');
   if(!me.adult)householdChooser(me);
   let s=section(me.adult?tr('Familjens tillgängliga saldo'):tr('Dina pengar'));
@@ -354,7 +375,7 @@ const swish=()=>{if(!sek())return;let s=section(tr('Begär Swish'));if(!ready){e
     for(let e of pending){
       let p=el('article',null,q);
       el('strong',name(e.child)+' · '+entryTitle(e)+' · '+money(Math.abs(e.amount)),p);
-      if(e.kind==='swish'){swishControls(p,e,me,admin)}else{
+      if(e.kind==='swish'){payoutControls(p,e,me,admin)}else{
         if(e.kind==='task'){
           let amount=field(p,tr('Godkänt belopp')+ ' ('+unit()+')','number',e.amount),note=field(p,tr('Motivering (valfri)'));
           btn(p,tr('Godkänn'),()=>rpc('hp_review_amount',{e:e.id,a:num(amount,0),n:note.value}));
@@ -365,7 +386,7 @@ const swish=()=>{if(!sek())return;let s=section(tr('Begär Swish'));if(!ready){e
       el('strong',p.name+' · '+money(balance(p.id)),a);
         btn(a,tr('Visa inställningar'),()=>{selectedChild=p.id;
         page='Familj';
-    draw()},'secondary')}}else{swish();
+    draw()},'secondary')}}else{payout();
     chores(true);
     chores(false);
 disp(me.id)}}
@@ -448,9 +469,9 @@ if(page==='Familj'&&me.adult){
     childControls(a,p);
     if(p.state==='closed')continue;
     let r=rules.find(x=>x.child===p.id);
-    if(sek()){
-      let m=select(a,tr('Villkor för Swish-utbetalning'),[['daily',tr('Dagens grundsysslor')],['weekly',tr('Veckans grundsysslor')],['percent',tr('80 % av veckan')],['off',tr('Inget krav')]],r?.mode||'daily');
-      el('small',tr('Bestämmer vilka grundsysslor som måste vara godkända innan barnet kan begära Swish.'),a);
+    {
+      let m=select(a,tr(sek()?'Villkor för Swish-utbetalning':'Villkor för utbetalning'),[['daily',tr('Dagens grundsysslor')],['weekly',tr('Veckans grundsysslor')],['percent',tr('80 % av veckan')],['off',tr('Inget krav')]],r?.mode||'daily');
+      if(sek())el('small',tr('Bestämmer vilka grundsysslor som måste vara godkända innan barnet kan begära Swish.'),a);
       btn(a,tr('Spara regel'),()=>rpc('set_rule',{u:p.id,m:m.value,skip:false}));
     }let l=field(a,tr('Gräns för missade dagar'),'number',r?.threshold??5),f=field(a,tr('Avdrag')+' ('+unit()+')','number',r?.fee??50),n=field(a,tr('Motivering (valfri)'));
     btn(a,tr('Spara gräns och avdrag'),()=>rpc('disp_settings',{u:p.id,l:num(l),a:num(f,0)}));
@@ -467,7 +488,7 @@ if(page==='Ekonomi'||page==='Pengar'){
       let u=select(s,tr('Välj barn'),[['',tr('Välj barn')],...active.map(p=>[p.id,p.name])],active.length===1?active[0].id:''),a=field(s,tr('Belopp')+ ' ('+unit()+')','number'),n=field(s,tr('Anledning'));
       btn(s,tr('Ge bonus'),()=>{
         if(!u.value)throw Error('Välj barn');
-  return rpc('bonus',{u:u.value,a:num(a),n:n.value||'Bonus 🎁'})})}}else swish();
+  return rpc('bonus',{u:u.value,a:num(a),n:n.value||'Bonus 🎁'})})}}else payout();
 history()}
 if(page==='Mer'){
   let s=section(tr('Inställningar'));
@@ -527,24 +548,25 @@ function registrationButton(card, task, done) {
   button.addEventListener('hp-repaint', paint);
 }
 
-function swishControls(panel, entry, me, admin) {
-  if (!sek()) return;
+function payoutControls(panel, entry, me, admin) {
+  const manual=!!entry.hp7_manual_currency;
+  if((entry.hp7_manual_currency||'SEK')!==data.currency)return;
   if (!entry.swish_claimed_by) {
-    btn(panel, tr('Reservera för Swish'), () => rpc('hp_claim_swish', { e: entry.id }));
+    btn(panel, tr(manual?'Reservera för utbetalning':'Reservera för Swish'), () => rpc('hp_claim_swish', { e: entry.id }));
     btn(panel, tr('Neka'), () => rpc('review', { e: entry.id, ok: false }), 'secondary');
     return;
   }
   const own = entry.swish_claimed_by === me.id;
-  el('p', own ? tr('Reserverad för dig. Skicka via Swish och markera sedan som betald.')
+  el('p', own ? tr(manual?'Betala kontant eller via valfri betaltjänst. Markera sedan som betald. Appen skickar inga pengar.':'Reserverad för dig. Skicka via Swish och markera sedan som betald.')
     : tr('Reserverad av')+ ' ' + (data.people.find(p => p.id === entry.swish_claimed_by)?.name || tr('en annan förälder')) + '.', panel);
   if (own) {
     btn(panel, tr('Markera betald'), async () => {
-      if (confirm(tr('Har du redan skickat pengarna via Swish?'))) await rpc('review', { e: entry.id, ok: true });
+      if (confirm(tr(manual?'Har du redan betalat barnet?':'Har du redan skickat pengarna via Swish?')+' '+money(Math.abs(entry.amount)))) await rpc('review', { e: entry.id, ok: true });
     });
   }
   if (own || admin) {
     btn(panel, tr('Släpp reservation'), async () => {
-      if (confirm(tr('Släpp reservationen endast om ingen Swish har skickats och ingen utbetalning pågår. Fortsätta?'))) {
+      if (confirm(tr(manual?'Släpp endast om ingen betalning gjorts eller pågår. Fortsätta?':'Släpp reservationen endast om ingen Swish har skickats och ingen utbetalning pågår. Fortsätta?'))) {
         await rpc('hp_release_swish', { e: entry.id });
       }
     }, 'secondary');
@@ -556,9 +578,9 @@ const states = () => ({ active: tr('Aktivt'), inactive: tr('Inaktiverat'), close
 function pendingDetails(panel, pending, people) {
   for (const [title, matches] of [
     [tr('Väntande sysslor'), e => e.kind === 'task' || e.kind === 'basic'],
-    [tr('Väntande Swish-utbetalningar'), e => e.kind === 'swish'],
+    [tr(sek()?'Väntande Swish-utbetalningar':'Väntande utbetalningar'), e => e.kind === 'swish'],
   ]) {
-    if(!sek() && title.includes('Swish'))continue;const rows = pending.filter(matches);
+    const rows = pending.filter(matches);
     el('h3', title, panel);
     const total = rows.reduce((sum, entry) => sum + Math.abs(entry.amount), 0);
     el('p', rows.length ? `${rows.length}× · ${money(total)}` : tr('Inga väntande.'), panel);
