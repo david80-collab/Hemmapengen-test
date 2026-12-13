@@ -1,7 +1,7 @@
-const cacheName = 'hemmapengen-4.0.4-test6';
+const cacheName = 'hemmapengen-test-4.0.4-test7-r2';
 const shell = [
-  './index.html', './i18n.js?v=4.0.4-test6', './app.js?v=4.0.4-test6', './config.js?v=4.0.4-test6', './style.css?v=4.0.4-test6',
-  './manifest.json?v=4.0.4-test6', './icon-192.png', './icon-512.png',
+  './index.html', './i18n.js?v=4.0.4-test7-r2', './app.js?v=4.0.4-test7-r2', './config.js?v=4.0.4-test7-r2', './style.css?v=4.0.4-test7-r2',
+  './manifest.json?v=4.0.4-test7-r2', './icon-192.png', './icon-512.png',
 ].map(path => new URL(path, self.registration.scope).href);
 
 self.addEventListener('install', event => {
@@ -12,7 +12,7 @@ self.addEventListener('install', event => {
 
 self.addEventListener('activate', event => {
   event.waitUntil(caches.keys().then(keys => Promise.all(keys
-    .filter(key => key.startsWith('hemmapengen-') && key !== cacheName)
+    .filter(key => key.startsWith('hemmapengen-test-') && key !== cacheName)
     .map(key => caches.delete(key))
   )).then(() => self.clients.claim()));
 });

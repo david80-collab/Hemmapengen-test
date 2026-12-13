@@ -11,3 +11,12 @@ dialog::backdrop{background:#0009}
 .child-picker{display:flex;flex-wrap:wrap;gap:8px}.child-picker button{width:auto;flex:0 1 auto}.child-picker button.active{background:#ff922b;color:#151515}
 
 button.household-current{background:#ff9636;color:#171717;font-weight:700;border:2px solid #ff9636}
+
+button,label,article,section,h1,h2,h3,small,dialog{overflow-wrap:anywhere;min-width:0}
+button{white-space:normal;height:auto}
+nav button{flex:1 1 0;max-width:155px;min-width:0;line-height:1.28}
+select,input{max-width:100%;min-width:0}
+:lang(th){line-height:1.6}
+html[dir=rtl] :is(input[type=email],input[type=number],input[readonly]){direction:ltr}
+html[dir=rtl] :is(article,label,small){text-align:start}
+@media(max-width:480px){nav button{padding-inline:2px;font-size:12px}main{padding-bottom:calc(125px + env(safe-area-inset-bottom))}.task-days{grid-template-columns:repeat(auto-fit,minmax(45px,1fr))}}
